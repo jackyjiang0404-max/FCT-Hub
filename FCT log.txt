@@ -1,0 +1,133 @@
+#-- FCT --#
+#-- Formula Citron:Turbo --#
+Day: 1 26/5/26
+version: 1
+
+#-- Current Ver. --#
+#-- V0.5.0 --#
+
+
+
+[LOG]
+
+V0.0.0
+Psuedo code
+
+V0.1.0
+Pydroid 3 code tkinter
+
+V0.2.0
+AI code
+
+V0.2.1
+Pydroid 3 code console
+
+V0.3.0
+23-25/05/2026
+onspace.ai AI code
+
+#-- FCT --#
+V0.4.0
+day 1, 26/05/2026
+started coding Kivy GUI
+1.Main menu base
+2.back button
+3.started V0.4.0 sudo code
+4.scripts integration
+
+day 2, 27/05/2026
+1.Feeders back buttons
+2.All seasons 2nd python file and integration
+3.All Seasons: list view w rounded boxes w title & desc
+4.Fix for no title overlap
+5.appended to sudo
+
+day 3, 06/06/2026, 24min
+1.appended to sudo
+
+day 4, 07/06/2026, 141:20
+1.started code for get_All_Seasons
+2.started code for get_Search_Driver: seasons, total pts, wins, podiums (GP and Sp differentiated)
+3.txt file integration
+4.test data uploaded(2026 March)
+5.test with Lewis Hamilton 2026 March
+6.enforced robustness if GP name is added
+7.total entries, DNFs, total poles, total flaps.
+
+day 5, 04/08/2026 2hrs
+1.appended to sudo
+2.add_season save
+3.complete skeletal page structure
+4.learnt proportional widget layout formatting and applied to add season
+5.altered main menu design to scrollable and buttons not as long
+
+day 6, 06/08/2026 167:43
+1.appended to all Seasons list design
+2.Added expanded season podium
+3.Started code for expanded scrollable season table
+4.Fixed list clipping issues
+5.Test data and format implemented
+
+day 7, 07/08/2026 unlogged 80min
+1.Fixed all seasons list expand button not working
+2.Started reformatting season table data parsing to actual season history data
+3.Fixed not starting new row in season table issue
+4.Season table can now add total pts
+
+day 8, 08/08/2026 unlogged 15:13 - 16:23 70min
+1.Made the season list championship table ordered highest to lowest
+2.Coded the podium to display top 3 championship drivers
+3.Coded border and background + color/thickness for season table
+4.Test Season list with multiple season data
+5.Large gap between list items partially fixed, errors: list loaded with large gap and opening one item opens all items.
+
+day 9, 10/08/2026 unlogged no-time
+1.Research on how to convert to apk
+
+day 10, 11/08/2026 unlogged
+1.Research on how to convert to apk
+
+day 11, 19/12/2026 12:00 -- 15:00
+1.Attempt to fix All seasons dropdowns failed
+2.Research into html download txt
+
+-- 0.5.0 -- html version
+15:00 -- 19:16 19:44 -- 23:00
+3.Review previous written html css code 26/06/2026
+4.Start coding All seasons
+5.Fixed Theme settings
+6.Added CSS creation and download
+7.Added txt file uploading
+8.All seasons season table and podium in scrollable lists
+9.Uploaded test history from June 20s
+10.Added compatibility with old legacy FCE seasons and fixed all issues associated
+11.Started coding Feeders
+
+day 12, 20/12/2026 08:07
+1.Continuation of code for Feeders Formula 2 table
+2.Season generation and customisation
+3.Animated header implementation
+4.Gif and mp4 online header integration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--

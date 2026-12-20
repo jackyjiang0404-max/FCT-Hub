@@ -1,0 +1,104 @@
+#-- Sudo --#
+
+
+Parse Format:
+
+{["Season", "Short memorable Team name", "Team name", "Engine", "Starting driver", "GP name", "Driver", "ResultGPracetype" so 25GP for Grand Prix 25 points and 50G2P for double points GP earning total of 50 and Sp for sprint race so less points and S2p for double sprint points and G1/2P for half points and S1/2p for half sprint points, "F/" for fastest lap "P/" for pole or both for both or nothing "" for none, continues on repeat "GP name", "driver", "Result", "P/F/"], [next season]}
+
+
+
+
+
+
+
+
+
+App name: Formula Citron: Turbo
+txt files:  "FCE history.txt"
+            "F2.txt"
+            "F3.txt"
+            "FE.txt"
+            "Teams and Drivers.txt" ?
+            "FCE history short.txt"
+library uses: Kivy
+
+#-- page line --#
+
+Main Menu
+    L Settings top right cog
+    L All Seasons
+    L Awards
+    L Search
+    L Add Season
+    L F2
+    L F3
+    L FE
+    L IGTC
+    L F1
+
+All Season
+    L Back  #top left rounded square w arrow next to title
+    L Expandable panel list of seasons  #season number small top left | season name, small under: driver champion, team champion, > symbol to v
+        L Best Driver Award, Best rookie award
+        L podium of top 3 drivers w top 5 drivers underneath
+      X  L analysis button for even more info
+	L full season tables
+	
+Parse data
+var needed:
+no_of_seasons
+no1_driver
+no2_driver
+no3_driver
+no1_team
+no2_team
+no3_team
+
+no_of_drivers
+
+format data list for java
+
+[{"title": "Season name", "p1": p1
+
+	
+
+
+
+
+Search
+    L Drivers
+        L Search bar with filter suggestions
+            L Details
+    L Teams
+        L Search bar
+            L Details
+
+Details (Drivers)
+    L Driver number | Name, country, driver rating
+    L rarity, team (right side)
+    L Series, show driver card
+    L Statistics: Race entries, poles, f-laps, Wins, Podiums, Championships    #as rounded squares with title and number underneath
+    L Cost
+
+Details (Teams)
+    L Team name, Country
+    L Rating
+    L Team history
+    L Statistics: Race entries, poles, f-laps, Wins, Podiums, Championships
+    L Cost
+
+Driver Cards
+    L Driver number | Name, country
+    L rarity, team
+    L Statistics: DNFs, DSQ, on track penalties, Grid penalties
+    L Cost, driver rating
+    L skills: Attacking, defending, cornering, pressure (next line) race craft, consistency, weather, experience, #circle pie chart rings with title and smaller rating /5 under
+
+Awards
+    L dynamic list #two lines going down and branching off like mini metro to titles
+        L
+
+Add Season
+    L Instructions
+    L Enter box
+    L Save button w confirm

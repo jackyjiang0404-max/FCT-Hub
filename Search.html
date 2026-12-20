@@ -1,0 +1,63 @@
+<html>
+    <head>
+        <title>All Seasons</title>
+
+        <!-- Recommended meta tags -->
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+        <!-- PyScript CSS -->
+        <link rel="stylesheet" href="Theme.css">
+        <link rel="stylesheet" href="Search.css">
+	<link rel="stylesheet" href="Custom-theme.css">
+    </head>
+
+
+
+    <body>
+        <button class = backbtn onclick='location.href="index.html"'>back</button>
+        <center><h1 class = title>Search Teams and Drivers</h1></center>
+        <hr>
+        <br>
+        <div class="tab">
+  <button class="tabbtn" onclick="opentab(event, 'Drivers')" id=default>Drivers</button>
+  <button class="tabbtn" onclick="opentab(event, 'Teams')">Teams</button>
+        </div>
+
+        <div id="Drivers" class="tabcontent">
+          <h3>Drivers</h3>
+          <input placeholder="driver name">
+    
+        </div>
+
+        <div id="Teams" class="tabcontent">
+          <h3>Teams</h3>
+          <p>Search for a team</p>
+        </div>
+        
+        <script>
+            function opentab(evt, tab) {
+            // Declare all variables
+            var i, tabcontent, tabbtn;
+
+  // Get all elements with class="tabcontent" and hide them
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+
+  // Get all elements with class="tablinks" and remove the class "active"
+  tabbtn = document.getElementsByClassName("tabbtn");
+  for (i = 0; i < tabbtn.length; i++) {
+    tabbtn[i].className = tabbtn[i].className.replace(" active", "");
+  }
+
+  // Show the current tab, and add an "active" class to the button that opened the tab
+  document.getElementById(tab).style.display = "block";
+  evt.currentTarget.className += " active";
+            }
+            document.getElementById("default").click();
+        </script>
+        
+    </body>
+</html>

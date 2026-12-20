@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+    <head>
+	<!-- Recommended meta tags -->
+    		<meta charset="UTF-8">
+    		<meta name="viewport" content="width=device-width,initial-scale=1.0">
+	
+	<!-- PyScript CSS -->
+  		<link rel="stylesheet" href="Theme.css">
+		<link rel="stylesheet" href="All_Seasons.css">
+		<link rel="stylesheet" href="Custom-theme.css">
+	
+	<!-- This script tag bootstraps PyScript -->
+    	<script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
+
+        <title>All Seasons</title>
+    </head>
+
+
+    <body>
+	<!-- tab -->
+        <button class = backbtn, onclick='location.href="index.html"'>back</button>
+        
+	<div class="tab">
+	<center><h1 class = title>All Seasons</h1></center>
+        <hr class="tab_hr">
+	</div>
+        <br>
+	
+
+<!-- Parsel -->
+<div class="parse_container">
+	<!-- Upload Section -->
+  <label for="fileInput">Upload a .txt file:</label>
+  <input type="file" id="fileInput" accept=".txt">
+  <br>
+
+	<br>
+</div>
+
+
+<!-- scroll -->
+<!-- Empty container that JavaScript will fill -->
+  <div class="scroll-container" id="container"></div>
+<script>
+    // Global variable accessible by both JS and PyScript
+  window.all_seasons = [];
+
+  // Function that PyScript will call once parsing is finished
+  window.renderSeasons = function() {
+    const container = document.getElementById('container');
+    container.innerHTML = ''; // Clear existing cards
+    function processRaceBlock({
+    gpName,
+    driver,
+    rawRes,
+    rawFlags,
+    primaryDriver,
+    seatStarter,
+    columns,
+    resultsByCol,
+    badgesByCol,
+    raceMetaByCol,
+    specialMaxByCol,
+    addStats
+  }) {
+    const flagsUpper = rawFlags.toUpperCase();
+
+    // Separate optional numeric points from the rest of rawRes
+    const match     = rawRes.match(/^([0-9.]+)?\s*(.*)$/);
+    const hasNum    = Boolean(match && match[1]);
+    const pts       = hasNum ? parseFloat(match[1]) : 0;
+    const raceType  = match && match[2] ? match[2].trim() : "";
+    const typeUpper = raceType.toUpperCase();
+
+    // Always 1 column per unique race name
+    const colHeader = gpName;
+    if (!columns.includes(colHeader)) {
+      columns.push(colHeader);
+    }
+
+    // Strip race-type suffix from non-numeric results
+    const cleanStatus = rawRes
+      .replace(/(GPD|GPH|SPD|SPH|GP|SP)$/i, "")
+      .trim();
+
+    // Detect Pole & Fastest Lap badges (shown visually even for subs)
+    const hasPole = flagsUpper.includes("P/");
+    const hasFLap = flagsUpper.includes("F/");
+    badgesByCol[colHeader] = { hasPole, hasFLap };
+
+    // Extract extra notes after removing P/ and F/
+    const extraNote = rawFlags
+      .replace(/P\//gi, "")
+      .replace(/F\//gi, "")
+      .replace(/^[\s:]+|[\s:]+$/g, "")
+      .replace(/\s+/g, " ");
+
+    // Detect substitute & DNF
+    const dLower       = driver.toLowerCase();
+    const starterLower = seatStarter.toLowerCase();
+    const primaryLower = primaryDriver.toLowerCase();
+
+    const isSub =
+      dLower !== "" &&
+      dLower !== starterLower &&
+      !primaryLower.includes(dLower) &&
+      !dLower.includes(primaryLower);
+
+    const isDNF =
+      rawRes.toUpperCase().includes("DNF") ||
+      flagsUpper.includes("DNF");
+
+    // Build the base cell value (max 4 chars before colon)
+    let baseVal = "";
+    if (rawRes !== "") {
+      baseVal = hasNum ? String(pts) : cleanStatus;
+    }
+    baseVal = baseVal.replace(/^[\s:]+|[\s:]+$/g, "").slice(0, 4);
+
+    let cellText = baseVal;
+    if (isSub && baseVal !== "") {
+      cellText = `${driver}: ${baseVal}`;
+    }
+    if (extraNote) {
+      cellText = cellText ? `${cellText}: ${extraNote}` : extraNote;
+    }
+
+    resultsByCol[colHeader] = cellText;
+
+    const gpLower   = gpName.toLowerCase();
+    const isSpecial = gpLower.includes("special");
+
+    // Track highest score for "Special" races (only if starter scored it)
+    if (!isSub && !isDNF && isSpecial && hasNum) {
+      if (specialMaxByCol[colHeader] === undefined || pts > specialMaxByCol[colHeader]) {
+        specialMaxByCol[colHeader] = pts;
+      }
+    }
+
+    raceMetaByCol[colHeader] = { pts, typeUpper, isDNF, isSpecial, isSub };
+
+    // --- SUMMARY STATS: Starting driver ONLY (skip substitutes) ---
+    const delta = {
+      points: 0,
+      wins: 0,
+      poles: 0,
+      fastestLaps: 0,
+      podiums: 0,
+      timePenalties: 0,
+      gridPenalties: 0,
+      penaltyCount: 0
+    };
+
+    if (!isSub) {
+      delta.points += pts;
+
+      if (hasPole) {
+        delta.poles += 1;
+        delta.points += 2; // +2 points for Pole
+      }
+      if (hasFLap) {
+        delta.fastestLaps += 1;
+        delta.points += 1; // +1 point for Fastest Lap
+      }
+
+      if (extraNote) {
+        const gpMatches = extraNote.matchAll(/([0-9.]+)\s*GP-/gi);
+        for (const m of gpMatches) {
+          delta.gridPenalties += parseFloat(m[1]);
+          delta.penaltyCount += 1;
+        }
+        const pMatches = extraNote.matchAll(/(?<!G)([0-9.]+)\s*P-/gi);
+        for (const m of pMatches) {
+          delta.timePenalties += parseFloat(m[1]);
+          delta.penaltyCount += 1;
+        }
+      }
+
+      const isSprint =
+        typeUpper.startsWith("SP") ||
+        gpLower.includes("sprint");
+
+      if (!isDNF && !isSpecial && !isSprint) {
+        if (typeUpper.includes("GPD")) {
+          if (pts >= 50) delta.wins += 1;
+          if (pts >= 30) delta.podiums += 1;
+        } else if (typeUpper.includes("GPH")) {
+          if (pts >= 12.5) delta.wins += 1;
+          if (pts >= 7.5) delta.podiums += 1;
+        } else if (typeUpper.includes("GP") || gpLower.includes("gp")) {
+          if (pts >= 25) delta.wins += 1;
+          if (pts >= 15) delta.podiums += 1;
+        }
+      }
+    }
+
+    addStats(delta);
+  }
+    const rawFlags = window.season_flags || [];
+  const seasonFlags = Array.isArray(rawFlags) ? rawFlags : Array.from(rawFlags);
+
+  window.all_seasons.forEach((seasonDrivers, seasonIdx) => {
+    if (!seasonDrivers || seasonDrivers.length === 0) return;
+    
+    const flagEntry = seasonFlags[seasonIdx];
+    const noRaceNames = Boolean(
+      flagEntry && (flagEntry.no_race_names ?? (typeof flagEntry.get === 'function' && flagEntry.get('no_race_names')))
+    );
+
+      // 1. Read season metadata from the first driver's entry (indices 0–4)
+      const firstEntry  = seasonDrivers[0];
+      const seasonTitle = firstEntry[0] || "Unknown Season";
+      const shortTeam   = firstEntry[1] || "-";
+      const teamName    = firstEntry[2] || "-";
+      const engine      = firstEntry[3] || "-";
+      const startDriver = firstEntry[4] || "-";
+      console.log(
+      `Season ${seasonIdx}: ${seasonTitle} | noRaceNames=${noRaceNames} | [4]=${firstEntry[4]} | [5]=${firstEntry[5]} | [6]=${firstEntry[6]}`
+    );
+      const columns = [];           // Unique race columns in order
+      const rowsData = [];          // One row object per driver entry in the season
+      const specialMaxByCol = {};   // Highest score per "Special" column in this season
+
+      // 2. Loop through each driver's list in this season
+      seasonDrivers.forEach((driverEntry) => {
+        if (!driverEntry || driverEntry.length < 5) return;
+
+        const resultsByCol = {};
+        const badgesByCol = {};       // stores { hasPole, hasFLap } per column
+        const raceMetaByCol = {};
+        const rawPrimary = String(driverEntry[4] || "").replace(/\t/g, " ").trim();
+	const primaryDriver = rawPrimary.includes(":")
+  	 ? rawPrimary.split(":")[0].trim()
+ 	 : rawPrimary;
+        const starterIdx = noRaceNames ? 5 : 6;
+        const seatStarter = driverEntry.length > starterIdx && !/^(?:\d|dnf)/i.test(String(driverEntry[starterIdx]).trim())
+          ? String(driverEntry[starterIdx]).trim()
+          : primaryDriver;
+
+        let points = 0;
+        let wins = 0;
+        let poles = 0;
+        let fastestLaps = 0;
+        let podiums = 0;
+        let timePenalties = 0;
+        let gridPenalties = 0;
+        let penaltyCount = 0;
+
+        if (noRaceNames) {
+          // R1 is [6]=rawRes, [7]=rawFlags (driver is seatStarter)
+          let roundNum = 1;
+          let idx = 6;
+
+          while (idx < driverEntry.length) {
+            const isRound1 = idx === 6;
+            if (!isRound1 && idx + 1 >= driverEntry.length) break;
+
+            const gpName   = `R${roundNum}`;
+            const driver   = isRound1 ? seatStarter : String(driverEntry[idx] || "").trim();
+            const rawRes   = isRound1 ? String(driverEntry[6] || "").trim() : String(driverEntry[idx + 1] || "").trim();
+            const rawFlags = isRound1 ? String(driverEntry[7] || "").trim() : String(driverEntry[idx + 2] || "").trim();
+
+            processRaceBlock({
+              gpName,
+              driver,
+              rawRes,
+              rawFlags,
+              primaryDriver,
+              seatStarter,
+              columns,
+              resultsByCol,
+              badgesByCol,
+              raceMetaByCol,
+              specialMaxByCol,
+              addStats: (delta) => {
+                points += delta.points;
+                wins += delta.wins;
+                poles += delta.poles;
+                fastestLaps += delta.fastestLaps;
+                podiums += delta.podiums;
+                timePenalties += delta.timePenalties;
+                gridPenalties += delta.gridPenalties;
+                penaltyCount += delta.penaltyCount;
+              }
+            });
+
+            roundNum += 1;
+            idx = isRound1 ? 8 : idx + 3;
+          }
+        } else {
+          const startIdx = 6;
+          const step = 4;
+          for (let i = startIdx; i + (step - 1) < driverEntry.length; i += step) {
+            const gpName   = String(driverEntry[i - 1] || "").trim();
+            const driver   = String(driverEntry[i] || "").trim();
+            const rawRes   = String(driverEntry[i + 1] || "").trim();
+            const rawFlags = String(driverEntry[i + 2] || "").trim();
+
+            processRaceBlock({
+              gpName,
+              driver,
+              rawRes,
+              rawFlags,
+              primaryDriver,
+              seatStarter,
+              columns,
+              resultsByCol,
+              badgesByCol,
+              raceMetaByCol,
+              specialMaxByCol,
+              addStats: (delta) => {
+                points += delta.points;
+                wins += delta.wins;
+                poles += delta.poles;
+                fastestLaps += delta.fastestLaps;
+                podiums += delta.podiums;
+                timePenalties += delta.timePenalties;
+                gridPenalties += delta.gridPenalties;
+                penaltyCount += delta.penaltyCount;
+              }
+            });
+          }
+        }
+
+        rowsData.push({
+          name: primaryDriver || "Unknown",
+          resultsByCol,
+          badgesByCol,
+          raceMetaByCol,
+          points,
+          wins,
+          poles,
+          fastestLaps,
+          podiums,
+          timePenalties,
+          gridPenalties,
+          penaltyCount
+        });
+      });
+
+      // 2b. Award wins for "Special" races (starting driver only)
+      Object.entries(specialMaxByCol).forEach(([colHeader, maxPts]) => {
+        if (maxPts <= 0) return;
+        rowsData.forEach((d) => {
+          const meta = d.raceMetaByCol[colHeader];
+          if (meta && !meta.isSub && !meta.isDNF && meta.pts === maxPts) {
+            d.wins += 1;
+          }
+        });
+      });
+
+      // 3. Copy & sort for Podium only — keeps rowsData in parsed order for the table
+      const sortedForPodium = [...rowsData].sort((a, b) => b.points - a.points);
+
+      const p1 = sortedForPodium[0] ? sortedForPodium[0].name : "-";
+      const p2 = sortedForPodium[1] ? sortedForPodium[1].name : "-";
+      const p3 = sortedForPodium[2] ? sortedForPodium[2].name : "-";
+
+      // 4. Build Table Header (Driver column repeats every 5 race columns)
+      let headerHTML = '<tr>';
+      columns.forEach((colName, idx) => {
+        if (idx % 5 === 0) headerHTML += `<th class="driver-col">Driver</th>`;
+        headerHTML += `<th>${colName}</th>`;
+      });
+      headerHTML += `
+	<th class="driver-col">Driver</th>
+        <th class="summary-col">Points</th>
+        <th class="summary-col">Wins</th>
+        <th class="summary-col">Poles</th>
+        <th class="summary-col">Fastest Laps</th>
+        <th class="summary-col">Podiums</th>
+	<th class="summary-col">Penalties</th>
+      </tr>`;
+
+      // 5. Build Driver Rows (in original parsed order)
+      let rowsHTML = '';
+      rowsData.forEach((d) => {
+        rowsHTML += '<tr>';
+        columns.forEach((colName, idx) => {
+          if (idx % 5 === 0) rowsHTML += `<td class="driver-col">${d.name}</td>`;
+          const cellVal = d.resultsByCol[colName] !== undefined ? d.resultsByCol[colName] : '-';
+          const badge = d.badgesByCol[colName] || {};
+          const fLapHTML = badge.hasFLap ? `<span class="badge-flap">f-lap</span>` : '';
+          const poleHTML = badge.hasPole ? `<span class="badge-pole">pole</span>` : '';
+          rowsHTML += `<td class="result-cell">${cellVal}${fLapHTML}${poleHTML}</td>`;
+        });
+        rowsHTML += `
+	  <td class="driver-col">${d.name}</td>
+          <td class="summary-col">${d.points}</td>
+          <td class="summary-col">${d.wins}</td>
+          <td class="summary-col">${d.poles}</td>
+          <td class="summary-col">${d.fastestLaps}</td>
+          <td class="summary-col">${d.podiums}</td>
+	  <td class="summary-col">${d.timePenalties}s / ${d.gridPenalties}GP</td>
+        </tr>`;
+      });
+
+      // 6. Render the Expandable Rectangle
+      const cardHTML = `
+        <details class="rectangle">
+          <summary>${seasonTitle} — ${shortTeam}</summary>
+          <div class="details-content">
+            
+            <!-- Left: F1 Podium -->
+            <div class="podium">
+              <div class="podium-place second">
+                <div class="driver-name">${p2}</div>
+                <div class="block">2</div>
+              </div>
+              <div class="podium-place first">
+                <div class="trophy">🏆</div>
+                <div class="driver-name">${p1}</div>
+                <div class="block">1</div>
+              </div>
+              <div class="podium-place third">
+                <div class="driver-name">${p3}</div>
+                <div class="block">3</div>
+              </div>
+            </div>
+
+            <!-- Right: 3-Row Team & Season Info Table -->
+            <table class="stats-table">
+              <tr><td>Team</td><td>${teamName} (${shortTeam})</td></tr>
+              <tr><td>Engine</td><td>${engine}</td></tr>
+              <tr><td>Starting Driver</td><td>${startDriver}</td></tr>
+            </table>
+
+            <!-- Bottom: Left-to-Right Scrollable Standings Table -->
+            <div class="table-scroll-wrapper">
+              <table class="standings-table">
+                <thead>${headerHTML}</thead>
+                <tbody>${rowsHTML}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      `;
+      container.insertAdjacentHTML('beforeend', cardHTML);
+    });
+  };
+</script>
+<script type="py">
+from js import window
+import json
+from pyodide.ffi import to_js
+from pyodide.ffi.wrappers import add_event_listener
+from js import document, FileReader
+import asyncio
+from js import document
+from pyodide.ffi.wrappers import add_event_listener
+
+async def on_file_change(event):
+    files = event.target.files
+    if not files or files.length == 0:
+        return
+
+    file = files.item(0)
+    raw_text = await file.text()
+    lines = raw_text.splitlines()  # Python list of lines
+
+    # Parsing
+    all_seasons = []
+    season_flags = []
+    new_season = None
+    current_flags = None
+    expect_season_flag = False
+
+    for line in lines:
+        line = line.strip()
+        if line == "":  # skip blank lines
+            continue
+        elif line == ">":  # start of a season
+            new_season = []
+            current_flags = {"no_race_names": False}
+            expect_season_flag = True
+        elif expect_season_flag and line.lower() == "no race names":
+            current_flags["no_race_names"] = True
+            expect_season_flag = False
+        elif line == "<":  # end of this season
+            if new_season is not None:
+                all_seasons.append(new_season)
+                season_flags.append(current_flags)
+                new_season = None
+                current_flags = None
+            expect_season_flag = False
+        elif new_season is not None:
+            expect_season_flag = False
+            new_driver = [part.replace("\t", " ").strip() for part in line.split(":")]
+            # Collapse accidental empty/whitespace-only splits around " : " if needed,
+            # or keep your existing split if all fields are colon-delimited:
+            new_driver = [part.replace("\t", " ").strip() for part in line.split(":")]
+            new_season.append(new_driver)
+
+    # Convert once after parsing finishes and update UI
+    window.all_seasons = to_js(all_seasons)
+    window.season_flags = to_js(season_flags)
+    window.renderSeasons()
+
+    event.target.value = ""
+
+add_event_listener(document.getElementById("fileInput"), "change", on_file_change)
+
+
+
+  #Dummy data
+  # Structure: [ [ [driver1_list], [driver2_list], ... ], [ [next_season_driver1], ... ] ]
+all_seasons = [
+      # ==================== SEASON 1: 2024 ====================
+      [
+          # Driver 1: Verstappen
+          [
+              "2024", "Red Bull", "Oracle Red Bull Racing", "Honda RBPT", "Max Verstappen",
+              "Bahrain", "Verstappen", "25GP", "P/F/",
+              "SaudiArabia", "Verstappen", "25GP", "P/",
+              "China", "Verstappen", "8Sp", "F/",
+              "China", "Verstappen", "25GP", "P/",
+              "Spa", "Verstappen", "12.5G1/2P", "P/F/",
+              "AbuDhabi", "Verstappen", "36G2P", ""
+          ],
+          # Driver 2: Stick Bug
+          [
+              "2024", "The Vortex", "The Vortex", "N/A", "Stick Bug",
+              "Bahrain", "Stick Bug", "8GP", "",
+              "Saudi Arabia", "Stick Bug", "18GP", "",
+              "China", "Stick Bug", "7Sp", "P/",
+              "China", "Stick Bug", "18GP", "",
+              "Spa", "Stick Bug", "9G1/2P", "",
+              "Abu Dhabi", "Stick Bug", "50G2P", "P/F/"
+          ],
+          # Driver 3: Leclerc
+          [
+              "2024", "Ferrari", "Scuderia Ferrari HP", "Ferrari", "Charles Leclerc",
+              "Bahrain", "Leclerc", "12GP", "",
+              "SaudiArabia", "Leclerc", "15GP", "F/",
+              "China", "Leclerc", "5Sp", "",
+              "China", "Leclerc", "12GP", "",
+              "Spa", "Leclerc", "7.5G1/2P", "",
+              "AbuDhabi", "Leclerc", "30G2P", ""
+          ],
+          # Driver 4: Sainz (with Bearman substituting in Saudi Arabia!)
+          [
+              "2024", "Ferrari", "Scuderia Ferrari HP", "Ferrari", "Carlos Sainz",
+              "Bahrain", "Sainz", "15GP", "",
+              "SaudiArabia", "Bearman", "6GP", "",
+              "China", "Sainz", "4Sp", "",
+              "China", "Sainz", "15GP", "F/",
+              "Spa", "Sainz", "0DNFG1/2P", "",
+              "AbuDhabi", "Sainz", "24G2P", ""
+          ]
+      ],
+
+      # ==================== SEASON 2: 2025 ====================
+      [
+          [
+              "2025", "Ferrari", "Scuderia Ferrari HP", "Ferrari", "Lewis Hamilton",
+              "Australia", "Hamilton", "25GP", "P/F/",
+              "Monaco", "Hamilton", "18GP", ""
+          ],
+          [
+              "2025", "Ferrari", "Scuderia Ferrari HP", "Ferrari", "Stick Bug",
+              "Australia", "Stick Bug", "16GP", "P/F/",
+              "Monaco", "Stick Bug", "66GP", "P/F/"
+          ],
+          [
+              "2025", "McLaren", "McLaren F1 Team", "Mercedes", "Lando Norris",
+              "Australia", "Norris", "15GP", "",
+              "Monaco", "Norris", "15GP", ""
+          ]
+      ],
+	
+	# ==================== SEASON 3: 2010 ====================
+      [
+          [
+              "2010", "Unknown", "N/A", "Unkown", "The glitch",
+              "Void GP", "Volskaja Zuchi", "50GP", "P/F/",
+              "Monaco GP", "Volskaja Zuchi", "50GP", "P/F/"
+          ],
+          [
+              "2010", "Ferrari", "The Forge", "F-@@#@[#[{=_+-]_[@", "Stick Bug",
+              "Axxxxxxxralia", "Stick Bug", "166GP", "P/F/",
+              "Monacxxxxxxx", "Stick Bug", "2N1S2FGP", "P/F/"
+          ],
+      ]
+  ]
+
+
+
+# Convert Python list/dicts to native JS objects and assign to global window
+window.all_seasons = to_js(all_seasons, dict_converter=window.Object.fromEntries)
+      
+# Trigger the JavaScript UI update
+window.renderSeasons()
+</script>
+
+
+
+
+
+
+
+
+
+	</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

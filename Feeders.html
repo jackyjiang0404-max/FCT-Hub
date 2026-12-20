@@ -1,0 +1,516 @@
+<!-- F2 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Formula Citron</title>
+
+    <!-- Recommended meta tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <!-- PyScript CSS -->
+    <link rel="stylesheet" href="Theme.css">
+    <link rel="stylesheet" href="Feeders.css">
+    <link rel="stylesheet" href="Custom-theme.css">
+
+    <!-- This script tag bootstraps PyScript -->
+    <script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
+	
+	<title>Animated Header</title>
+  <!-- 1. Load the dotLottie web component -->
+  <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js" type="module"></script>
+
+</head>
+<body>
+	
+	<header class="site-header">
+    <!-- 2. Add your .lottie file URL -->
+    <dotlottie-wc 
+      class="header-lottie"
+      src="https://lottie.host/dc744c44-9107-4ed5-bc53-c96d6306dfb3/rPNCpHrLL0.lottie" 
+      autoplay 
+      loop>
+    </dotlottie-wc>
+    <div class="header-content">
+      <h1 class = title>The journey to F1 and beyond</h1>
+      <p>Formula 2 | Formula 3 | Formula E | IGTC</p>
+	<button class = "backbtn" onclick='location.href="index.html"'>return to Home</button>
+    </div>
+  </header>
+        
+        
+        <hr>
+        <br>
+        <div class="tab">
+  <button class="tabbtn" onclick="opentab(event, 'F2')" id=default>F2</button>
+  <button class="tabbtn" onclick="opentab(event, 'F3')">F3</button>
+        </div>
+        
+
+
+
+
+	<div id="F2" class="tabcontent">
+	  <h3>Welcome to Formula 2</h3>
+	  <!-- Parsel -->
+	  <div class="parse_container">
+	  <!-- Upload Section -->
+	  <label for="fileInput">Formula 2.txt:</label>
+	  <input type="file" id="fileInput" accept=".txt"> </div>
+	  <br><br>
+          <input placeholder="driver name">
+    
+
+	<!-- Main Standings Table -->
+  <div class="container">
+    <div class="header-note">
+      <span><strong>Championship Standings</strong> — Format: <code>GP(Sprint)</code></span>
+    </div>
+	<div class="actions-bar">
+    <button class="btn btn-secondary" onclick="sortStandingsByPoints()">Sort by Points</button>
+  </div>
+    <table id="standingsTable">
+      <thead>
+        <tr>
+          <th class="col-pos">Pos</th>
+          <th class="col-pts">Pts</th>
+          <th class="col-driver">Driver</th>
+          <th class="col-team">Team</th>
+          <th class="col-stat">Races</th>
+          <th class="col-stat">Wins</th>
+          <th class="col-stat">Podiums</th>
+          <th class="col-stat">Poles</th>
+          <th class="col-stat">F-Lap</th>
+        </tr>
+      </thead>
+      <tbody id="standingsBody">
+        <!-- 26 Rows populated via JS for clean maintenance -->
+      </tbody>
+    </table>
+  </div>
+
+<script>
+    const initialDrivers = [
+      { driver: "Driver 1", team: "Team A" },
+      { driver: "Driver 2", team: "Team A" },
+      { driver: "Driver 3", team: "Team B" },
+      { driver: "Driver 4", team: "Team B" },
+      { driver: "Driver 5", team: "Team C" },
+      { driver: "Driver 6", team: "Team C" },
+      { driver: "Driver 7", team: "Team D" },
+      { driver: "Driver 8", team: "Team D" },
+      { driver: "Driver 9", team: "Team E" },
+      { driver: "Driver 10", team: "Team E" },
+      { driver: "Driver 11", team: "Team F" },
+      { driver: "Driver 12", team: "Team F" },
+      { driver: "Driver 13", team: "Team G" },
+      { driver: "Driver 14", team: "Team G" },
+      { driver: "Driver 15", team: "Team H" },
+      { driver: "Driver 16", team: "Team H" },
+      { driver: "Driver 17", team: "Team I" },
+      { driver: "Driver 18", team: "Team I" },
+      { driver: "Driver 19", team: "Team J" },
+      { driver: "Driver 20", team: "Team J" },
+      { driver: "Driver 21", team: "Team K" },
+      { driver: "Driver 22", team: "Team K" },
+      { driver: "Driver 23", team: "Team L" },
+      { driver: "Driver 24", team: "Team L" },
+      { driver: "Driver 25", team: "Team M" },
+      { driver: "Driver 26", team: "Team M" }
+    ];
+
+    function initTable() {
+      const tbody = document.getElementById("standingsBody");
+      tbody.innerHTML = "";
+
+      initialDrivers.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.dataset.index = index;
+        tr.innerHTML = `
+          <td class="col-pos">${index + 1}</td>
+          <td class="col-pts" contenteditable="true">0</td>
+          <td class="col-driver" contenteditable="true">${item.driver}</td>
+          <td class="col-team" contenteditable="true">${item.team}</td>
+          <td class="col-stat" contenteditable="true">14(14)</td>
+          <td class="col-stat" contenteditable="true">0(0)</td>
+          <td class="col-stat" contenteditable="true">0(0)</td>
+          <td class="col-stat" contenteditable="true">0(0)</td>
+          <td class="col-stat" contenteditable="true">0(0)</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function sortStandingsByPoints() {
+      const tbody = document.getElementById("standingsBody");
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+
+      rows.sort((a, b) => {
+        const ptsA = parseInt(a.querySelector(".col-pts").textContent.trim(), 10) || 0;
+        const ptsB = parseInt(b.querySelector(".col-pts").textContent.trim(), 10) || 0;
+        return ptsB - ptsA;
+      });
+
+      rows.forEach((row, index) => {
+        row.querySelector(".col-pos").textContent = index + 1;
+        tbody.appendChild(row);
+      });
+    }
+	
+    initTable();
+// Stores Skill, Luck, Bias, and Team Level (0-10) per driver row
+let driverRatings = Array.from({ length: 26 }, (_, i) => ({
+  skill: Math.max(2, 10 - Math.floor(i / 3)),
+  luck: 5,
+  bias: Math.max(1, 10 - Math.floor(i / 2.8)),
+  team: Math.max(2, 10 - Math.floor(i / 3))
+}));
+
+function openSeasonModal() {
+  const rows = document.querySelectorAll("#standingsBody tr");
+  const ratingsBody = document.getElementById("ratingsBody");
+  ratingsBody.innerHTML = "";
+
+  rows.forEach((row, idx) => {
+    const driverName = row.querySelector(".col-driver").textContent.trim();
+    const r = driverRatings[idx] || { skill: 5, luck: 5, bias: 5, team: 5 };
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+  <td>${driverName}</td>
+  <td><input type="number" class="rating-input" data-idx="${idx}" data-type="skill" min="0" max="10" value="${r.skill}" onfocus="this.dataset.prev=this.value; this.value='';" onblur="if(this.value==='') this.value=this.dataset.prev;"></td>
+  <td><input type="number" class="rating-input" data-idx="${idx}" data-type="luck" min="0" max="10" value="${r.luck}" onfocus="this.dataset.prev=this.value; this.value='';" onblur="if(this.value==='') this.value=this.dataset.prev;"></td>
+  <td><input type="number" class="rating-input" data-idx="${idx}" data-type="bias" min="0" max="10" value="${r.bias}" onfocus="this.dataset.prev=this.value; this.value='';" onblur="if(this.value==='') this.value=this.dataset.prev;"></td>
+  <td><input type="number" class="rating-input" data-idx="${idx}" data-type="team" min="0" max="10" value="${r.team}" onfocus="this.dataset.prev=this.value; this.value='';" onblur="if(this.value==='') this.value=this.dataset.prev;"></td>
+`;
+ratingsBody.appendChild(tr);
+  });
+
+  document.getElementById("seasonModal").classList.add("active");
+}
+
+function closeSeasonModal() {
+  saveRatingsFromModal();
+  document.getElementById("seasonModal").classList.remove("active");
+}
+
+function saveRatingsFromModal() {
+  document.querySelectorAll(".rating-input").forEach(input => {
+    const idx = parseInt(input.dataset.idx, 10);
+    const type = input.dataset.type;
+    let val = parseInt(input.value, 10);
+    if (isNaN(val)) val = 0;
+    driverRatings[idx][type] = Math.max(0, Math.min(10, val));
+  });
+}
+
+function randomizeRatingColumn(type) {
+  document.querySelectorAll(`.rating-input[data-type="${type}"]`).forEach(input => {
+    input.value = Math.floor(Math.random() * 11);
+  });
+  saveRatingsFromModal();
+}
+
+function parseGpSprint(text, fallbackGp, fallbackSprint) {
+  const match = String(text).trim().match(/^(\d+)\s*\(\s*(\d+)\s*\)$/);
+  if (match) {
+    return { gp: parseInt(match[1], 10), sprint: parseInt(match[2], 10) };
+  }
+  const single = parseInt(text, 10);
+  return {
+    gp: isNaN(single) ? fallbackGp : single,
+    sprint: fallbackSprint
+  };
+}
+
+function parsePointsList(str) {
+  return str
+    .split(",")
+    .map(n => parseInt(n.trim(), 10))
+    .filter(n => !isNaN(n));
+}
+
+function generateSeason() {
+  saveRatingsFromModal();
+
+  const totalGp = Math.max(0, parseInt(document.getElementById("numRaces").value, 10) || 0);
+  const totalSprint = Math.max(0, parseInt(document.getElementById("numSprints").value, 10) || 0);
+  const polePts = Math.max(0, parseInt(document.getElementById("polePts").value, 10) || 0);
+  const flapPts = Math.max(0, parseInt(document.getElementById("flapPts").value, 10) || 0);
+  const gpPtsTable = parsePointsList(document.getElementById("gpPointsSystem").value);
+  const sprintPtsTable = parsePointsList(document.getElementById("sprintPointsSystem").value);
+
+  const rows = Array.from(document.querySelectorAll("#standingsBody tr"));
+
+  const competitors = rows.map((row, idx) => {
+    const statCells = row.querySelectorAll(".col-stat");
+    const entered = parseGpSprint(statCells[0].textContent, totalGp, totalSprint);
+
+    // Respect each driver's GP(Sprint) race entries capped by season calendar
+    const gpEntries = Math.min(entered.gp, totalGp);
+    const sprintEntries = Math.min(entered.sprint, totalSprint);
+
+    return {
+      row,
+      ratings: driverRatings[idx],
+      gpEntries,
+      sprintEntries,
+      pts: 0,
+      gpWins: 0,
+      sprintWins: 0,
+      gpPodiums: 0,
+      sprintPodiums: 0,
+      gpPoles: 0,
+      sprintPoles: 0,
+      gpFlaps: 0,
+      sprintFlaps: 0
+    };
+  });
+
+  // Weighting: Bias (Heaviest: x5.5), Skill (Heavy: x3.5), Team (Heavy: x3.2), Luck (Light: x1.2)
+  function rollPerformance(r, isQuali = false) {
+    const biasScore = r.bias * 5.5;
+    const skillScore = r.skill * 3.5;
+    const teamScore = r.team * 3.2;
+    const luckScore = (r.luck * 1.2) * (Math.random() * 1.5);
+    const variance = (Math.random() - 0.5) * (isQuali ? 14 : 18);
+    return biasScore + skillScore + teamScore + luckScore + variance;
+  }
+
+  // Simulate GP Weekends
+  for (let round = 1; round <= totalGp; round++) {
+    const grid = competitors.filter(c => c.gpEntries >= round);
+    if (!grid.length) continue;
+
+    // Pole Position
+    const quali = [...grid].sort((a, b) => rollPerformance(b.ratings, true) - rollPerformance(a.ratings, true));
+    quali[0].gpPoles += 1;
+    quali[0].pts += polePts;
+
+    // Race Finish
+    const race = [...grid].sort((a, b) => rollPerformance(b.ratings, false) - rollPerformance(a.ratings, false));
+    race.forEach((driver, pos) => {
+      if (pos === 0) driver.gpWins += 1;
+      if (pos < 3) driver.gpPodiums += 1;
+      if (pos < gpPtsTable.length) driver.pts += gpPtsTable[pos];
+    });
+
+    // Fastest Lap
+    const flap = [...grid].sort((a, b) => rollPerformance(b.ratings, true) - rollPerformance(a.ratings, true));
+    flap[0].gpFlaps += 1;
+    flap[0].pts += flapPts;
+  }
+
+  // Simulate Sprint Weekends
+  for (let round = 1; round <= totalSprint; round++) {
+    const grid = competitors.filter(c => c.sprintEntries >= round);
+    if (!grid.length) continue;
+
+    // Sprint Pole
+    const quali = [...grid].sort((a, b) => rollPerformance(b.ratings, true) - rollPerformance(a.ratings, true));
+    quali[0].sprintPoles += 1;
+    quali[0].pts += polePts;
+
+    // Sprint Finish
+    const race = [...grid].sort((a, b) => rollPerformance(b.ratings, false) - rollPerformance(a.ratings, false));
+    race.forEach((driver, pos) => {
+      if (pos === 0) driver.sprintWins += 1;
+      if (pos < 3) driver.sprintPodiums += 1;
+      if (pos < sprintPtsTable.length) driver.pts += sprintPtsTable[pos];
+    });
+
+    // Sprint Fastest Lap
+    const flap = [...grid].sort((a, b) => rollPerformance(b.ratings, true) - rollPerformance(a.ratings, true));
+    flap[0].sprintFlaps += 1;
+    flap[0].pts += flapPts;
+  }
+
+  // Update Main Table Cells
+  competitors.forEach(c => {
+    const statCells = c.row.querySelectorAll(".col-stat");
+    c.row.querySelector(".col-pts").textContent = c.pts;
+    statCells[0].textContent = `${c.gpEntries}(${c.sprintEntries})`;
+    statCells[1].textContent = `${c.gpWins}(${c.sprintWins})`;
+    statCells[2].textContent = `${c.gpPodiums}(${c.sprintPodiums})`;
+    statCells[3].textContent = `${c.gpPoles}(${c.sprintPoles})`;
+    statCells[4].textContent = `${c.gpFlaps}(${c.sprintFlaps})`;
+  });
+
+  sortStandingsByPoints();
+  closeSeasonModal();
+}
+  </script>
+
+  <!-- Buttons Underneath Table -->
+  <div class="actions-bar">
+    <button class="btn btn-secondary" onclick="sortStandingsByPoints()">Sort by Points</button>
+    <button class="btn btn-primary" onclick="openSeasonModal()">Season Generation</button>
+</div>
+
+  <!-- Season Generation Pop-up Modal -->
+<div class="modal-overlay" id="seasonModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Season Generation Settings</h2>
+      <button class="close-btn" onclick="closeSeasonModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Race Counts & Points System -->
+      <div class="settings-grid">
+        <div class="form-group">
+          <label for="numRaces">Number of GP Races</label>
+          <input type="number" id="numRaces" value="14" min="1" max="50">
+        </div>
+        <div class="form-group">
+          <label for="numSprints">Number of Sprints</label>
+          <input type="number" id="numSprints" value="14" min="0" max="50">
+        </div>
+        <div class="form-group">
+          <label for="polePts">Points for Pole</label>
+          <input type="number" id="polePts" value="2" min="0" max="25">
+        </div>
+        <div class="form-group">
+          <label for="flapPts">Points for Fastest Lap</label>
+          <input type="number" id="flapPts" value="1" min="0" max="25">
+        </div>
+        <div class="form-group full-width">
+          <label for="gpPointsSystem">GP Points System (1st place down, comma-separated)</label>
+          <input type="text" id="gpPointsSystem" value="25, 18, 15, 12, 10, 8, 6, 4, 2, 1">
+        </div>
+        <div class="form-group full-width">
+          <label for="sprintPointsSystem">Sprint Points System (1st place down, comma-separated)</label>
+          <input type="text" id="sprintPointsSystem" value="8, 7, 6, 5, 4, 3, 2, 1">
+        </div>
+      </div>
+
+      <!-- Driver & Team Levels Table -->
+      <div class="ratings-scroll">
+        <table class="ratings-table">
+          <thead>
+            <tr>
+              <th>Driver</th>
+              <th>Skill (0-10)</th>
+              <th>Luck (0-10)</th>
+              <th>Bias (0-10)</th>
+              <th>Team Level (0-10)</th>
+            </tr>
+          </thead>
+          <tbody id="ratingsBody"></tbody>
+          <tfoot>
+            <tr>
+              <td><strong>Randomize Column</strong></td>
+              <td><button type="button" class="btn-sm" onclick="randomizeRatingColumn('skill')">Random</button></td>
+              <td><button type="button" class="btn-sm" onclick="randomizeRatingColumn('luck')">Random</button></td>
+              <td><button type="button" class="btn-sm" onclick="randomizeRatingColumn('bias')">Random</button></td>
+              <td><button type="button" class="btn-sm" onclick="randomizeRatingColumn('team')">Random</button></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeSeasonModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="generateSeason()">Season Generation</button>
+    </div>
+  </div>
+</div>
+
+
+
+        </div>
+
+
+
+
+
+        <div id="F3" class="tabcontent">
+          <h3>Formula 3</h3>
+          <p>Your starting place.</p>
+        </div>
+        
+
+
+
+
+
+
+        <script>
+            function opentab(evt, tab) {
+            // Declare all variables
+            var i, tabcontent, tabbtn;
+
+  // Get all elements with class="tabcontent" and hide them
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+
+  // Get all elements with class="tablinks" and remove the class "active"
+  tabbtn = document.getElementsByClassName("tabbtn");
+  for (i = 0; i < tabbtn.length; i++) {
+    tabbtn[i].className = tabbtn[i].className.replace(" active", "");
+  }
+
+  // Show the current tab, and add an "active" class to the button that opened the tab
+  document.getElementById(tab).style.display = "block";
+  evt.currentTarget.className += " active";
+            }
+            document.getElementById("default").click();
+
+        </script>
+
+	<button>hi</button>
+
+	
+	
+	<header class="f1-header">
+    <div class="f1-title-group">
+      <div class="f1-accent-bar"></div>
+      <div class="f1-text">
+        <div class="f1-kicker">
+          <span class="live-dot"></span> World Championship Standings
+        </div>
+        <h1 class="f1-main-title">Formula <span>2, </span> the race to F1</h1>
+      </div>
+    </div>
+
+    <div class="f1-badge">
+      <span>The new Season is coming</span>
+    </div>
+
+    <div class="f1-stripes" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+<script>
+const f1Headers = document.querySelectorAll(".f1-header");
+
+const headerObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+      } else {
+        entry.target.classList.remove("is-visible");
+      }
+    });
+  },
+  {
+    threshold: 0.1
+  }
+);
+
+document.querySelectorAll(".f1-header").forEach((header) => {
+  headerObserver.observe(header);
+});
+f1Headers.forEach((header) => headerObserver.observe(header));
+</script>
+  </header>
+	
+
+</body>
+</html>

@@ -1,0 +1,299 @@
+/* Global var */
+:root {
+   --bg-color: #f1f1f1;
+   --text-color: #333333;
+   --title-color:#007bdf;
+   --color:#007bdf;
+   --accent-color: #007bff;
+   --bg-brightness: 100%;
+   --app-font: Arial, sans-serif;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* tab */
+.tab {
+  overflow: hidden;
+  border: 0px solid #ccc;
+  background-color: var(--bg-color);
+}
+.tab_hr {
+   border: none;
+   height: 25px;
+   background-color: #333;
+}
+
+/* Parse container */
+.parse_container {
+   height:50px;
+   border: 2px solid #555;
+   background-color: #f1f1f1;
+}
+
+
+
+/* 1. The list Area */
+.scroll-container {
+
+  
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: #f9f9f9;
+  font-family: sans-serif;
+    }
+
+
+/* 2. The Expandable Rectangles */
+    details.rectangle {
+
+      background-color: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+
+/* 3. The Clickable Heading */
+    details.rectangle summary {
+
+      padding: 14px 16px;
+      font-weight: bold;
+      cursor: pointer;
+      list-style: none; /* Hides default arrow in some browsers */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+/* Hides default arrow in Safari/Chrome */
+details.rectangle summary::-webkit-details-marker {
+   display: none;
+}
+
+/* Custom + open and - close indicators */
+details.rectangle summary::after {
+
+   content: ">";
+   font-size: 1.2rem;
+   color: #555;
+}
+details.rectangle[open] summary::after {
+   content: "v";
+}
+details.rectangle[open] summary {
+   border-bottom: 1px solid #eee;
+   background-color: #f0f4f8;
+    }
+
+/* 4. The Detailed Area */
+.details-content {
+
+   padding: 16px;
+   color: #333;
+   line-height: 1.5;
+}
+
+/* 1. Side-by-Side Layout Container */
+    .details-content {
+      padding: 20px;
+      display: flex;
+      align-items: flex-end; /* Aligns podium base and table nicely */
+      gap: 60px;             /* Gap between the podium and the table */
+      flex-wrap: wrap;       /* Stacks cleanly on very small screens */
+    }
+
+    /* 2. F1 Podium Container */
+    .podium {
+      display: flex;
+      align-items: flex-end; /* Makes blocks grow upward from the same floor */
+      gap: 6px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .podium-place {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .trophy {
+      font-size: 2rem;
+      margin-bottom: 1px;
+    }
+
+    .driver-name {
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #222;
+    }
+
+    /* Coloured Podium Blocks */
+    .block {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .first .block {
+      height: 90px;
+      background-color: #d4af37; /* Gold */
+      font-size: 1.3rem;
+    }
+
+    .second .block {
+      height: 65px;
+      background-color: #a8a9ad; /* Silver */
+      font-size: 1.1rem;
+    }
+
+    .third .block {
+      height: 45px;
+      background-color: #cd7f32; /* Bronze */
+      font-size: 1rem;
+    }
+
+    /* 3. Right-Side 3-Row Table */
+    .stats-table {
+      flex: 1;
+      min-width: 220px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .stats-table td {
+      padding: 10px 12px;
+      border: 2px solid #ddd;
+    }
+
+    .stats-table tr:nth-child(odd) {
+      background-color: #fafafa;
+    }
+
+    .stats-table td:first-child {
+      font-weight: bold;
+      color: #555;
+    }
+
+
+
+
+
+
+
+
+/* HORIZONTAL SCROLLS SEASON TABLES */
+
+
+
+/* Wrapper that forces horizontal scrolling inside the expandable box */
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap; /* Keeps columns crisp and forces horizontal scroll */
+  text-align: center;
+}
+
+.standings-table th,
+.standings-table td {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+}
+
+.standings-table th {
+  background-color: #f0f4f8;
+  font-weight: bold;
+}
+
+/* Highlights the repeating Driver Name columns */
+.standings-table .driver-col {
+  background-color: #fafafa;
+  font-weight: bold;
+  text-align: left;
+  border-left: 2px solid #bbb;
+  border-right: 2px solid #bbb;
+}
+
+/* Highlights the 5 summary columns at the end */
+.standings-table .summary-col {
+  background-color: #fff8e7;
+  font-weight: bold;
+}
+
+.result-cell {
+  position: relative;
+  padding-bottom: 18px; /* extra space so badges don't overlap the text */
+  min-width: 72px;
+}
+
+.badge-flap {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #FACC39;
+}
+
+.badge-pole {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: purple;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

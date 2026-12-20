@@ -1,0 +1,2 @@
+height: 500px; /* Fixed height forces scrolling */
+overflow-y: auto; /* Enables vertical scrollbar when content overflows */
