@@ -1,0 +1,384 @@
+<!-- V0.2 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Formula Citron</title>
+
+    <!-- Recommended meta tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <!-- PyScript CSS -->
+    <link rel="stylesheet" href="Theme.css">
+    <link rel="stylesheet" href="Custom-theme.css">
+
+    <!-- This script tag bootstraps PyScript -->
+    <script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
+</head>
+<body>
+    
+    
+    <div class="top-right-container">
+        <button id="openCustomiserBtn" class="control-btn">🎨 Theme Settings</button>
+    </div>
+    <!-- Scrollable Customiser Popup Modal -->
+    <div id="customiserModal" class="modal hidden">
+        <div class="modal-content scrollable">
+            <div class="modal-header">
+                <h2>Customise Theme</h2>
+                <button id="closeCustomiserBtn" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                
+		<!-- Color & Styling Selectors -->
+                <div class="setting-group">
+                    <label>Background Colour:</label>
+                    <input type="color" id="bgPicker" value="#f4f7f6">
+                </div>
+
+                <div class="setting-group">
+                    <label>Text Colour:</label>
+                    <input type="color" id="textPicker" value="#333333">
+                </div>
+
+                <div class="setting-group">
+                    <label>Accent Colour:</label>
+                    <input type="color" id="accentPicker" value="#007bff">
+                </div>
+		
+		<div class="setting-group">
+                    <label>Accent 2 Colour:</label>
+                    <input type="color" id="accent2Picker" value="#007bff">
+                </div>
+		
+		<div class="setting-group">
+  		    <label for="fontSizePicker">Font Size: <span id="fontSizeValue">16px</span></label>
+  		    <input type="range" id="fontSizePicker" min="12" max="26" value="16">
+		</div>
+
+                <div class="setting-group">
+                    <label>App Font:</label>
+                    <select id="fontPicker">
+                        <!-- Clean & Modern Sans-Serif -->
+  			<option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI (Clean UI)</option>
+  			<option value="Verdana, Geneva, sans-serif">Verdana (Wide & Readable)</option>
+  			<option value="'Trebuchet MS', Helvetica, sans-serif">Trebuchet MS (Sporty)</option>
+  			<option value="system-ui, -apple-system, sans-serif">System Default (Native OS)</option>
+
+  			<!-- Bold & Display -->
+  			<option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact (Bold Headlines)</option>
+
+  			<!-- Classic Serif -->
+  			<option value="Georgia, serif">Georgia (Editorial)</option>
+  			<option value="Palatino, 'Palatino Linotype', serif">Palatino (Classic)</option>
+
+  			<!-- Technical / Telemetry Monospace -->
+  			<option value="'Lucida Console', Monaco, monospace">Lucida Console (Telemetry)</option>
+  			<option value="'Courier New', monospace">Courier New (Typewriter)</option>
+			<!-- Built-in Cursive / Handwriting -->
+			<option value="'Brush Script MT', cursive">Brush Script (Classic Cursive)</option>
+			<option value="'Lucida Handwriting', cursive">Lucida Handwriting (Calligraphy)</option>
+			<option value="'Segoe Print', 'Bradley Hand', cursive">Segoe Print (Neat Handwriting)</option>
+			<option value="'Comic Sans MS', cursive">Comic Sans (Casual)</option>
+		</select>
+                </div>
+
+                <hr>
+
+                <!-- Save Theme Section -->
+		<div class="preset-section">
+  		<h3>Save & Export Theme</h3>
+  		<div class="save-row">
+    		<input type="text" id="presetNameInput" placeholder="Theme name...">
+    		<button id="savePresetBtn" class="action-btn">Download CSS</button>
+ 		</div>
+		</div>
+
+                <hr>
+
+                <!-- Saved Presets List -->
+		<div class="preset-section">
+  		<h3>Preset Themes</h3>
+  		<div class="preset-buttons">
+    			<button type="button" class="preset-btn" data-preset="scuderia">🏎️ Scuderia Racing</button>
+    			<button type="button" class="preset-btn" data-preset="lambo">🐂 Lambo Carbon & Gold</button>
+    			<button type="button" class="preset-btn" data-preset="parchment">📜 Editorial Parchment</button>
+    			<button type="button" class="preset-btn" data-preset="pastel">🌸 Soft Pastel</button>
+  		</div>
+		</div>
+            </div>
+        </div>
+    </div>
+	
+	<script>
+  // 1. Modal Open & Close
+  const openBtn = document.getElementById('openCustomiserBtn');
+  const closeBtn = document.getElementById('closeCustomiserBtn');
+  const modal = document.getElementById('customiserModal');
+
+  openBtn.addEventListener('click', () => {
+    modal.classList.remove('hidden');
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.classList.add('hidden');
+  });
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      modal.classList.add('hidden');
+    }
+  });
+
+  // 2. Get All Inputs (Declared Once)
+  const bgPicker = document.getElementById('bgPicker');
+  const textPicker = document.getElementById('textPicker');
+  const accentPicker = document.getElementById('accentPicker');
+  const accent2Picker = document.getElementById('accent2Picker');
+  const fontSizePicker = document.getElementById('fontSizePicker');
+  const fontSizeValue = document.getElementById('fontSizeValue');
+  const fontPicker = document.getElementById('fontPicker');
+
+  const saveBtn = document.getElementById('savePresetBtn');
+  const nameInput = document.getElementById('presetNameInput');
+
+  const root = document.documentElement;
+  
+  // 3. Apply Settings Live
+  bgPicker.addEventListener('input', (e) => {
+    root.style.setProperty('--bg-color', e.target.value);
+    document.body.style.backgroundColor = e.target.value;
+  });
+
+  textPicker.addEventListener('input', (e) => {
+    root.style.setProperty('--text-color', e.target.value);
+    document.body.style.color = e.target.value;
+  });
+
+  accentPicker.addEventListener('input', (e) => {
+    root.style.setProperty('--accent-color', e.target.value);
+  });
+
+  accent2Picker.addEventListener('input', (e) => {
+    root.style.setProperty('--accent-2-color', e.target.value);
+  });
+
+  // 1. Update font size live when sliding
+  fontSizePicker.addEventListener('input', (e) => {
+    const newSize = `${e.target.value}px`;
+    fontSizeValue.textContent = newSize; // Updates the "16px" label next to it
+  root.style.setProperty('--base-font-size', newSize);
+  document.body.style.fontSize = newSize;
+});
+
+  fontPicker.addEventListener('change', (e) => {
+    root.style.setProperty('--font-family', e.target.value);
+    document.body.style.fontFamily = e.target.value;
+  });
+
+  // 4. Download Settings as a .css File
+  saveBtn.addEventListener('click', () => {
+    const rawName = 'custom-theme';
+    const fileName = rawName.endsWith('.css') ? rawName : `${rawName}.css`;
+
+    const cssContent = `/* Theme: ${rawName} */
+:root {
+  --bg-color: ${bgPicker.value};
+  --text-color: ${textPicker.value};
+  --accent-color: ${accentPicker.value};
+  --accent-2-color: ${accent2Picker.value};
+  --font-family: ${fontPicker.value};
+  --base-font-size: ${fontSizePicker.value}px;
+  font-size: var(--base-font-size);
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-family);
+  font-size: 1rem;
+}
+`;
+
+    const blob = new Blob([cssContent], { type: 'text/css' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+
+    URL.revokeObjectURL(url);
+  });
+
+const presets = {
+  scuderia: {
+    bg: '#750000',
+    text: '#f2e9e9',
+    accent: '#312525',
+    accent2: '#ffd700',
+    font: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    size: 16
+  },
+  lambo: {
+    bg: '#0b0b0c',
+    text: '#eaeaea',
+    accent: '#daa212',
+    accent2: '#2c2c30',
+    font: "'Trebuchet MS', Helvetica, sans-serif",
+    size: 16
+  },
+  parchment: {
+    bg: '#f8f5f0',
+    text: '#2b2623',
+    accent: '#1e4d6b',
+    accent2: '#c85a32',
+    font: 'Georgia, serif',
+    size: 17
+  },
+  pastel: {
+    bg: '#fdf6f9',
+    text: '#4a4453',
+    accent: '#a882dd',
+    accent2: '#7ec8c9',
+    font: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    size: 16
+  }
+};
+
+document.querySelectorAll('.preset-btn').forEach((button) => {
+  button.addEventListener('click', () => {
+    const theme = presets[button.dataset.preset];
+    if (!theme) return;
+
+    // 1. Update modal inputs so they match the chosen preset
+    bgPicker.value = theme.bg;
+    textPicker.value = theme.text;
+    accentPicker.value = theme.accent;
+    accent2Picker.value = theme.accent2;
+    fontPicker.value = theme.font;
+    fontSizePicker.value = theme.size;
+    fontSizeValue.textContent = `${theme.size}px`;
+
+    // 2. Apply variables to the page live
+    root.style.setProperty('--bg-color', theme.bg);
+    root.style.setProperty('--text-color', theme.text);
+    root.style.setProperty('--accent-color', theme.accent);
+    root.style.setProperty('--accent-2-color', theme.accent2);
+    root.style.setProperty('--font-family', theme.font);
+    root.style.setProperty('--base-font-size', `${theme.size}px`);
+
+    root.style.fontSize = `${theme.size}px`;
+    document.body.style.backgroundColor = theme.bg;
+    document.body.style.color = theme.text;
+    document.body.style.fontFamily = theme.font;
+  });
+});
+</script>
+
+	
+    <center><h1 class = title>Formula Citron</h1></center>
+    <center>
+        <hr>
+        <br>
+        <div>
+            <button class = "mainbutton" onclick='location.href="All_Seasons.html"' type=button>All Seasons</button>
+        <br>
+            <button class = "mainbutton" onclick='location.href="Search.html"' type=button>Search</button>
+        <br>
+        
+        
+        <button class = "mainbutton" onclick='location.href="Feeders.html"' type=button>F2</button>
+        <br>
+        <button class = mainbutton>F3</button>
+        <br>
+        <button class = mainbutton>FE</button>
+	<br>
+	<button class = mainbutton>IGTC</button>
+        </div>
+        
+<div class="f1-gif-box">
+      <img
+        src="https://giffiles.alphacoders.com/223/223594.gif"
+        alt="Ferrari"
+      />
+	<img
+        src="https://giffiles.alphacoders.com/224/224368.gif"
+        alt="Oscar"
+      />
+	<img
+        src="https://giffiles.alphacoders.com/223/223594.gif"
+        alt="Ferrari"
+      />
+	<img
+        src="https://giffiles.alphacoders.com/223/223594.gif"
+        alt="Ferrari"
+      />
+
+	<img
+        src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiN3J1d2h1enY4cTVwZXZ3aDAwaXFoYTh6eWRqM28zc2VkaDhvcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/342Zsv5S4W8XC/giphy.gif"
+        alt="Redbull jump"
+      /><br>
+
+	<img
+        src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXk5bTNkdnowdDV6eHY3cmR1ZzV0Y2dhZ2tuNWdhNnNrOXQ0dDUxcCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/4Z6Usrd77FQFonxojI/100.webp"
+        alt="WOWW"
+      />
+
+	<img
+        src="https://cdn.pixabay.com/video/2023/06/17/167659-837413029_large.mp4"
+        alt="BMW Cinema"
+      />
+	<img
+        src="https://cdn.pixabay.com/video/2018/06/27/16934-277302881_tiny.mp4"
+        alt="BMW Cinema"
+      />
+
+    </div>
+
+
+	  <!-- Upload Section -->
+  <label for="fileInput">Upload a .txt file:</label>
+  <input type="file" id="fileInput" accept=".txt">
+  <br><br>
+
+    </center>
+ <!-- Text Area to View/Edit Content -->
+  <textarea id="textContent" rows="10" cols="50" placeholder="File content will appear here..."></textarea>
+  <br><br>
+ <!-- Download Section -->
+  <button id="downloadBtn">Download as .txt</button>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const textContent = document.getElementById('textContent');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // 1. Read the uploaded .txt file
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        textContent.value = e.target.result;
+      };
+      reader.readAsText(file);
+    });
+
+    // 2. Download the text as a .txt file
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([textContent.value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'edited-file.txt';
+      a.click();
+      
+      URL.revokeObjectURL(url); // Clean up memory
+    });
+  </script>
+</body>
+</html>
